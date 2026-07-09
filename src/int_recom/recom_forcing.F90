@@ -15,7 +15,7 @@ subroutine REcoM_Forcing(zNodes, n, Nn, state, SurfSW, Loc_slp, Temp, Sali, Sali
             , oasim_ed                                                 &
             , oasim_es                                                 &        
             , Light_watercolumn                                        &
-#endif            
+#endif /* RECOM_WAVEBANDS  */            
             , PAR, ice, dynamics, tracers, partit, mesh)
 
     use recom_declarations
@@ -191,9 +191,7 @@ subroutine REcoM_Forcing(zNodes, n, Nn, state, SurfSW, Loc_slp, Temp, Sali, Sali
     Real(kind=8),dimension(tlam)        :: bb_ksur
     Real(kind=8),dimension(tlam)        :: bbpart_ksur
     Real(kind=8),dimension(tlam)        :: bbctot_sur
-!oasim to futher work on (module?)
-    Real(kind=8),dimension(tlam)        :: oasim_ed, oasim_es
-!SLO    if (RECOM_CALC_REFLEC) then
+
     Real(kind=8),dimension(mesh%nl-1)             :: bt_kwb
     Real(kind=8),dimension(mesh%nl-1)             :: bpart_kwb
     Real(kind=8),dimension(mesh%nl-1)             :: bctot_wb
@@ -207,8 +205,7 @@ subroutine REcoM_Forcing(zNodes, n, Nn, state, SurfSW, Loc_slp, Temp, Sali, Sali
     Real(kind=8),dimension(mesh%nl-1)             :: Eutop_wb
     Real(kind=8),dimension(mesh%nl-1)             :: amp1_wb
     Real(kind=8),dimension(mesh%nl-1)             :: amp2_wb
-!SLO    endif !/* RECOM_CALC_REFLEC */
-!SLO    endif !/* RADTRANS */
+
 !if (enable_coccos) then
 !! remember to introduce and declare new _cocco and _phaeo related
 !endif
@@ -261,13 +258,13 @@ subroutine REcoM_Forcing(zNodes, n, Nn, state, SurfSW, Loc_slp, Temp, Sali, Sali
 
     tiny_Si  = tiny_C_d/SiCmax      ! SiCmax = 0.8d0
 
-if (enable_coccos) then
-    tiny_N_c = tiny_chl/chl2N_max_c ! 0.00001/ 3.5d0
-    tiny_C_c = tiny_N_c/NCmax_c     ! NCmax_c = 0.15d0
-
-    tiny_N_p = tiny_chl/chl2N_max_p ! 0.00001/ 3.5d0 
-    tiny_C_p = tiny_N_p/NCmax_p     ! NCmax_c = 0.15d0
-endif
+    if (enable_coccos) then
+       tiny_N_c = tiny_chl/chl2N_max_c ! 0.00001/ 3.5d0
+       tiny_C_c = tiny_N_c/NCmax_c     ! NCmax_c = 0.15d0
+       
+       tiny_N_p = tiny_chl/chl2N_max_p ! 0.00001/ 3.5d0 
+       tiny_C_p = tiny_N_p/NCmax_p     ! NCmax_c = 0.15d0
+    endif
 
     call Cobeta(partit, mesh)  
 
@@ -391,64 +388,64 @@ endif
         endif   !/* RECOM_CDOM */
      endif      !/* RECOM_CALC_ACDOM */
 ! ------------ COMPUTE aphy_chl_k & aphy_chl_dia_k ----------------
-     if (RECOM_CALC_APHYT .and. RECOM_MARSHALL) then        
-        call RECOM_APHYTO(Nr,phyD1_k(1:Nr),QYmax,Drel,          & 
-                          aphy_chl_ps(1:tlam),aphy_chl(1:tlam), &
-                          aphy_chl_k(1:Nr, 1:tlam)              & 
-                          , mype)
-        call RECOM_APHYTO(Nr,diaD1_k(1:Nr),QYmax_d,Drel,                &
-                          aphy_chl_ps_dia(1:tlam),aphy_chl_dia(1:tlam), &
-                          aphy_chl_dia_k(1:Nr, 1:tlam)                  &
-                          , mype)
-if (enable_coccos) then
-        call RECOM_APHYTO(Nr, coccoD1_k(1:Nr),QYmax,Drel,               &
-                   aphy_chl_ps_cocco(1:tlam),aphy_chl_cocco(1:tlam),    &
-                   aphy_chl_cocco_k(1:Nr, 1:tlam)                       &
-                          , mype)
-        call RECOM_APHYTO(Nr, phaeoD1_k(1:Nr),QYmax_d,Drel,             &
-                   aphy_chl_ps_phaeo(1:tlam),aphy_chl_phaeo(1:tlam),    &
-                   aphy_chl_phaeo_k(1:Nr, 1:tlam)                       &
-                          , mype)
-endif
-     endif      !/* RECOM_CALC_APHYT */
+    if (RECOM_CALC_APHYT .and. RECOM_MARSHALL) then        
+       call RECOM_APHYTO(Nr,phyD1_k(1:Nr),QYmax,Drel,          & 
+            aphy_chl_ps(1:tlam),aphy_chl(1:tlam), &
+            aphy_chl_k(1:Nr, 1:tlam)              & 
+            , mype)
+       call RECOM_APHYTO(Nr,diaD1_k(1:Nr),QYmax_d,Drel,                &
+            aphy_chl_ps_dia(1:tlam),aphy_chl_dia(1:tlam), &
+            aphy_chl_dia_k(1:Nr, 1:tlam)                  &
+            , mype)
+       if (enable_coccos) then
+          call RECOM_APHYTO(Nr, coccoD1_k(1:Nr),QYmax,Drel,               &
+               aphy_chl_ps_cocco(1:tlam),aphy_chl_cocco(1:tlam),    &
+               aphy_chl_cocco_k(1:Nr, 1:tlam)                       &
+               , mype)
+          call RECOM_APHYTO(Nr, phaeoD1_k(1:Nr),QYmax_d,Drel,             &
+               aphy_chl_ps_phaeo(1:tlam),aphy_chl_phaeo(1:tlam),    &
+               aphy_chl_phaeo_k(1:Nr, 1:tlam)                       &
+               , mype)
+       endif
+    endif      !/* RECOM_CALC_APHYT */
 ! ------------ GET PART_k FOR WAVEBANDS_3D and RADTRANS ----------------
 !     In Darwin-MONOD particulate matter is calculated in P units.
 !     We use either detC and a C per particle factor (Stramski 2001) or
 !     detC with a biomass-specific spectrum (Gallegos 2011).
 
-      DO ilam = 1,tlam
+    DO ilam = 1,tlam
        DO k=1,Nr
 
-      if (RECOM_CALC_APART) then
-      apart_k(k,ilam) = part_k(k) * aparcoeff * exapar(ilam)
-         if (RECOM_RADTRANS) then
-         bpart_k(k,ilam) = part_k(k) * bparcoeff * exbpar(ilam)
-         bbpart_k(k,ilam) = part_k(k) * bparcoeff                         &
-                       * exbpar(ilam) * bb_to_b
-         endif
-      else
-      apart_k(k,ilam) = part_k(k)*apart_P(ilam)
-         if (RECOM_RADTRANS) then
-         bpart_k(k,ilam) = part_k(k)*bpart_P(ilam)
-         bbpart_k(k,ilam) = part_k(k)*bbpart_P(ilam)
-         endif
-      endif     !/* RECOM_CALC_APART*/
-        ENDDO   !k
-       ENDDO    !ilam
-!C ------------- GET SPECTRAL LIGHT -----------------
-       do ilam = 1,tlam
-          if (OASIM) then
-! add direct and diffuse, convert to uEin/m2/s/nm
-          Edwsf(ilam) = oasim_ed(ilam) ! * 1000
-          Eswsf(ilam) = oasim_es(ilam) ! * 1000
-          PARwup(ilam) = WtouEins(ilam) * (Edwsf(ilam)                   &
-                               + Eswsf(ilam))
+          if (RECOM_CALC_APART) then
+             apart_k(k,ilam) = part_k(k) * aparcoeff * exapar(ilam)
+             if (RECOM_RADTRANS) then
+                bpart_k(k,ilam) = part_k(k) * bparcoeff * exbpar(ilam)
+                bbpart_k(k,ilam) = part_k(k) * bparcoeff                 &
+                     * exbpar(ilam) * bb_to_b
+             endif
           else
-!SL: DOUBLE CHAECK WHAT EXACTLY SHOULD IT BE                  
-           PARadiation = SurfSW      
-! sf is per nm; convert to per waveband
+             apart_k(k,ilam) = part_k(k)*apart_P(ilam)
+             if (RECOM_RADTRANS) then
+                bpart_k(k,ilam) = part_k(k)*bpart_P(ilam)
+                bbpart_k(k,ilam) = part_k(k)*bbpart_P(ilam)
+             endif
+          endif     !/* RECOM_CALC_APART*/
+       ENDDO   !k
+    ENDDO    !ilam
+!C ------------- GET SPECTRAL LIGHT at the sea surface as forcing -----------------
+    do ilam = 1,tlam
+       if (OASIM) then
+          ! add direct and diffuse, convert to uEin/m2/s/nm
+          Edwsf(ilam) = oasim_ed2d(n,ilam) ! * 1000   
+          Eswsf(ilam) = oasim_es2d(n,ilam) ! * 1000
+          PARwup(ilam) = WtouEins(ilam) * (Edwsf(ilam)                   &
+               + Eswsf(ilam))
+       else
+          !SL: DOUBLE CHECK WHAT EXACTLY SHOULD IT BE                  
+          PARadiation = SurfSW      
+          ! sf is per nm; convert to per waveband
           Edwsf(ilam) = wb_width(ilam) * sf(ilam)                        &
-                      * PARadiation
+               * PARadiation
           Eswsf(ilam) = tiny
           PARwup(ilam) = Edwsf(ilam) * WtouEins(ilam)
           endif
@@ -492,65 +489,65 @@ if (enable_coccos) then
               actot(k,ilam) = actot(k,ilam)                         &
                         + (phychl_k(3,k)*aphy_chl_cocco_k(k,ilam))  &
                         + (phychl_k(4,k)*aphy_chl_phaeo_k(k,ilam))
-endif
-              a_k(k,ilam) = aw(ilam)                                &
-                           + actot(k,ilam)                          &
-                           + acdom_k(k,ilam)                        &
-                           + apart_k(k,ilam)
-              atten = a_k(k,ilam) * thick(k)    !find drF(k) it is now thick why not dz_k ?
-              PARwdn(ilam) = PARwup(ilam)*exp(-atten)
-              endif
-           enddo !ilam
+                endif
+                a_k(k,ilam) = aw(ilam)                                &
+                     + actot(k,ilam)                          &
+                     + acdom_k(k,ilam)                        &
+                     + apart_k(k,ilam)
+                atten = a_k(k,ilam) * thick(k)    !find drF(k) it is now thick why not dz_k ?
+                PARwdn(ilam) = PARwup(ilam)*exp(-atten)
+             endif
+          enddo !ilam
 ! find for the midpoint of the gridcell (gridcell mean)
 ! what could it be instead of hFacC dch w.r.t. drF(k)=:thick
 ! zNodes ??
-           do ilam = 1,tlam
-                   if (zNodes(k).gt.0.d0) then
-                   PARw_k(ilam,k)=sqrt(PARwup(ilam)                 &
-                          * PARwdn(ilam))
-                   else
-                   PARw_k(ilam,k) = 0.d0
-                   endif
-           enddo
+          do ilam = 1,tlam
+             if (zNodes(k).gt.0.d0) then
+                PARw_k(ilam,k)=sqrt(PARwup(ilam)                 &
+                     * PARwdn(ilam))
+             else
+                PARw_k(ilam,k) = 0.d0
+             endif
+          enddo
 ! cycle
-           do ilam=1,tlam
-                if (zNodes(k).gt.0.d0) then
-                   PARwup(ilam) = PARwdn(ilam)
-                endif
-           enddo   !ilam
+          do ilam=1,tlam
+             if (zNodes(k).gt.0.d0) then
+                PARwup(ilam) = PARwdn(ilam)
+             endif
+          enddo   !ilam
 ! sum wavebands for total PAR at the mid point of the gridcell (PARl)
-           PARl(k) = 0.
-            do ilam = 1,tlam
-              PARl(k) = PARl(k) + PARw_k(ilam,k)
-            enddo !ilam
+          PARl(k) = 0.
+          do ilam = 1,tlam
+             PARl(k) = PARl(k) + PARw_k(ilam,k)
+          enddo !ilam
 !CCEA compute averages and wb=index for exporting
-             a_kave(k) = 0.d0
-             acdom_kave(k) = 0.d0
-             apart_kave(k) = 0.d0
-             actot_ave(k) = 0.d0
-              do ilam = 1,tlam
-                 a_kave(k)     = a_kave(k)                       &
-                               + wb_width(ilam) * a_k(k,ilam)
-                 acdom_kave(k) = acdom_kave(k)                   &
-                               + wb_width(ilam) * acdom_k(k,ilam)
-                 apart_kave(k) = apart_kave(k)                   &
-                               + wb_width(ilam) * apart_k(k,ilam)
-                 actot_ave(k)  = actot_ave(k)                    &
-                               + wb_width(ilam) * actot(k,ilam)
-              enddo   !ilam
-              a_kave(k) = a_kave(k) / wb_totalWidth
-             acdom_kave(k) = acdom_kave(k) / wb_totalWidth
-             apart_kave(k) = apart_kave(k) / wb_totalWidth
-             actot_ave(k) = actot_ave(k) / wb_totalWidth
-if (RECOM_CALC_REFLEC) then
+          a_kave(k) = 0.d0
+          acdom_kave(k) = 0.d0
+          apart_kave(k) = 0.d0
+          actot_ave(k) = 0.d0
+          do ilam = 1,tlam
+             a_kave(k)     = a_kave(k)                       &
+                  + wb_width(ilam) * a_k(k,ilam)
+             acdom_kave(k) = acdom_kave(k)                   &
+                  + wb_width(ilam) * acdom_k(k,ilam)
+             apart_kave(k) = apart_kave(k)                   &
+                  + wb_width(ilam) * apart_k(k,ilam)
+             actot_ave(k)  = actot_ave(k)                    &
+                  + wb_width(ilam) * actot(k,ilam)
+          enddo   !ilam
+          a_kave(k) = a_kave(k) / wb_totalWidth
+          acdom_kave(k) = acdom_kave(k) / wb_totalWidth
+          apart_kave(k) = apart_kave(k) / wb_totalWidth
+          actot_ave(k) = actot_ave(k) / wb_totalWidth
+          if (RECOM_CALC_REFLEC) then
              index = darwin_diag_acdom_ilam
              PARw_kwb(k) = PARw_k(index,k)
              a_kwb(k) = a_k(k,index)
              acdom_kwb(k) = acdom_k(k,index)
              apart_kwb(k) = apart_k(k,index)
              actot_wb(k) = actot(k,index)
-endif
-      enddo       !k
+          endif
+       enddo       !k
 ! iops surface for diagnostics
         DO ilam = 1,tlam
               IF( dz_k(kSurface) .GT. 0.d0)THEN
@@ -565,79 +562,80 @@ endif
         ENDDO  !ilam
         rt_spec_iop = rt_spec_iop + (spec_wtime() - rt_t0_iop)   !sl no-RADTRANS branch
 
-else        !/* RECOM_RADTRANS */
+    else        !/* RECOM_RADTRANS */
 !c ------------ FULL RADIATIVE TRANSFER CODE ----------------------------
 !CEA Direct and difusse irradiance: both with OASIM, only Ed without
 !
 ! Compute total absorption/scattering coefficients
-      DO k=1,Nr
-       DO ilam = 1,tlam
+       DO k=1,Nr
+          DO ilam = 1,tlam
 !   absorption by phyto: if RADTRANS actot is computed twice
-            actot(k,ilam) = 0.0
-            bctot(k,ilam) = 0.0
-            bbctot(k,ilam) = 0.0
-!            DO np = 1,npmax
-            actot(k,ilam)  = actot(k,ilam)                       &
-                           + phychl_k(1,k) * aphy_chl_k(k,ilam)  &
-                      + phychl_k(2,k) * aphy_chl_dia_k(k,ilam)
-if (enable_coccos) then
-            actot(k,ilam)  = actot(k,ilam)                       &
-                      + phychl_k(3,k) * aphy_chl_cocco_k(k,ilam) &
-                      + phychl_k(4,k) * aphy_chl_phaeo_k(k,ilam)
-endif
-if (RECOM_BMASS) then
-            bctot(k,ilam)  = bctot(k,ilam)                       &
-                           + Phy_k(1,k) * bphy_chl(ilam)         &
-                           + Phy_k(2,k) * bphy_chl_dia(ilam)
-if (enable_coccos) then
-            bctot(k,ilam)  = bctot(k,ilam)                       &
-                           + Phy_k(3,k) * bphy_chl_cocco(ilam)   &
-                           + Phy_k(4,k) * bphy_chl_phaeo(ilam)
-endif
-            bbctot(k,ilam) = bbctot(k,ilam)                      &
-                           + Phy_k(1,k) * bbphy_chl(ilam)        &
-                           + Phy_k(2,k) * bbphy_chl_dia(ilam)
-if (enable_coccos) then
-            bbctot(k,ilam) = bbctot(k,ilam)                      &
-                           + Phy_k(3,k) * bbphy_chl_cocco(ilam)  &
-                           + Phy_k(4,k) * bbphy_chl_phaeo(ilam)
-endif
-else
-            bctot(k,ilam)  = bctot(k,ilam)                       &
-                           + phychl_k(1,k) * bphy_chl(ilam)      &
-                           + phychl_k(2,k) * bphy_chl_dia(ilam)
-if (enable_coccos) then
-            bctot(k,ilam)  = bctot(k,ilam)                       &
-                         + phychl_k(3,k) * bphy_chl_cocco(ilam)  &
-                         + phychl_k(4,k) * bphy_chl_phaeo(ilam)
-endif
-            bbctot(k,ilam) = bbctot(k,ilam)                      &
-                         + phychl_k(1,k) * bbphy_chl(ilam)       &
-                         + phychl_k(2,k) * bbphy_chl_dia(ilam)
-if (enable_coccos) then
-            bbctot(k,ilam) = bbctot(k,ilam)                      &
-                         + phychl_k(3,k) * bbphy_chl_cocco(ilam) &
-                         + phychl_k(4,k) * bbphy_chl_phaeo(ilam)
-endif
-endif
-!            ENDDO
+             actot(k,ilam) = 0.0
+             bctot(k,ilam) = 0.0
+             bbctot(k,ilam) = 0.0
+             !            DO np = 1,npmax
+             actot(k,ilam)  = actot(k,ilam)                       &
+                  + phychl_k(1,k) * aphy_chl_k(k,ilam)  &
+                  + phychl_k(2,k) * aphy_chl_dia_k(k,ilam)
+             if (enable_coccos) then
+                actot(k,ilam)  = actot(k,ilam)                       &
+                     + phychl_k(3,k) * aphy_chl_cocco_k(k,ilam) &
+                     + phychl_k(4,k) * aphy_chl_phaeo_k(k,ilam)
+             endif
+             if (RECOM_BMASS) then
+                bctot(k,ilam)  = bctot(k,ilam)                       &
+                     + Phy_k(1,k) * bphy_chl(ilam)         &
+                     + Phy_k(2,k) * bphy_chl_dia(ilam)
+                if (enable_coccos) then
+                   bctot(k,ilam)  = bctot(k,ilam)                       &
+                        + Phy_k(3,k) * bphy_chl_cocco(ilam)   &
+                        + Phy_k(4,k) * bphy_chl_phaeo(ilam)
+                endif
+                bbctot(k,ilam) = bbctot(k,ilam)                      &
+                     + Phy_k(1,k) * bbphy_chl(ilam)        &
+                     + Phy_k(2,k) * bbphy_chl_dia(ilam)
+                if (enable_coccos) then
+                   bbctot(k,ilam) = bbctot(k,ilam)                      &
+                        + Phy_k(3,k) * bbphy_chl_cocco(ilam)  &
+                        + Phy_k(4,k) * bbphy_chl_phaeo(ilam)
+                endif
+             else
+                bctot(k,ilam)  = bctot(k,ilam)                       &
+                     + phychl_k(1,k) * bphy_chl(ilam)      &
+                     + phychl_k(2,k) * bphy_chl_dia(ilam)
+                if (enable_coccos) then
+                   bctot(k,ilam)  = bctot(k,ilam)                       &
+                        + phychl_k(3,k) * bphy_chl_cocco(ilam)  &
+                        + phychl_k(4,k) * bphy_chl_phaeo(ilam)
+                endif
+                bbctot(k,ilam) = bbctot(k,ilam)                      &
+                     + phychl_k(1,k) * bbphy_chl(ilam)       &
+                     + phychl_k(2,k) * bbphy_chl_dia(ilam)
+                if (enable_coccos) then
+                   bbctot(k,ilam) = bbctot(k,ilam)                      &
+                        + phychl_k(3,k) * bbphy_chl_cocco(ilam) &
+                        + phychl_k(4,k) * bbphy_chl_phaeo(ilam)
+                endif
+             endif
+
 !   total: water, CDOM, phyto, particles
-            a_k(k,ilam) = aw(ilam) + acdom_k(k,ilam)             &
-                        + actot(k,ilam) + apart_k(k,ilam)
-            bt_k(k,ilam) = bw(ilam)                              &
-                         + bctot(k,ilam) + bpart_k(k,ilam)
-            bb_k(k,ilam) = darwin_bbw * bw(ilam)                 &
-                         + bbctot(k,ilam) + bbpart_k(k,ilam)
-            bb_k(k,ilam) = MAX(darwin_bbmin, bb_k(k,ilam))
+             a_k(k,ilam) = aw(ilam) + acdom_k(k,ilam)             &
+                  + actot(k,ilam) + apart_k(k,ilam)
+             bt_k(k,ilam) = bw(ilam)                              &
+                  + bctot(k,ilam) + bpart_k(k,ilam)
+             bb_k(k,ilam) = darwin_bbw * bw(ilam)                 &
+                  + bbctot(k,ilam) + bbpart_k(k,ilam)
+             bb_k(k,ilam) = MAX(darwin_bbmin, bb_k(k,ilam))
+
 !   initialize output variables
-            Edz(ilam,k) = 0.0
-            Esz(ilam,k) = 0.0
-            Euz(ilam,k) = 0.0
-            Estop(ilam,k) = 0.0
-            Eutop(ilam,k) = 0.0
-            amp1(ilam,k) = 0.0
-            amp2(ilam,k) = 0.0
-        ENDDO    !ilam
+             Edz(ilam,k) = 0.0
+             Esz(ilam,k) = 0.0
+             Euz(ilam,k) = 0.0
+             Estop(ilam,k) = 0.0
+             Eutop(ilam,k) = 0.0
+             amp1(ilam,k) = 0.0
+             amp2(ilam,k) = 0.0
+          ENDDO    !ilam
        ENDDO     !k
 
 ! ------ Propagate three-beam light in the water column -------
@@ -862,37 +860,37 @@ endif        !/* RECOM_RADTRANS */
 
     !! *** check ***
 
-    if((REcoM_DIC(1) > 10000.d0)) then               ! NEW: added this entire print statement (if to endif)
-        print*, 'NEW ERROR: DIC !'  
-        print*, 'pco2surf: ',pco2surf
-        print*, 'co2: ',co2
-        print*, 'rhoSW: ', rhoSW
-        print*, 'temp: ',REcoM_T
-        print*, 'tempis: ',tempis
-        print*, 'REcoM_S: ', REcoM_S
-        print*, 'REcoM_Alk: ', REcom_Alk
-        print*, 'REcoM_DIC: ', REcoM_DIC
-        print*, 'REcoM_Si: ', REcoM_Si
-        print*, 'REcoM_Phos: ', REcoM_Phos
-        print*, 'kw660: ',kw660
-        print*, 'LocAtmCO2: ', LocAtmCO2
-        print*, 'Patm: ', Patm
-        print*, 'thick(One): ',thick(One)
-        print*, 'Nmocsy: ', Nmocsy
-        print*, 'Lond: ', Lond
-        print*, 'Latd: ', Latd
-        print*, 'ULoc: ', ULoc
-        print*, 'Loc_ice_conc: ', Loc_ice_conc
-        stop
-    endif
+            if((REcoM_DIC(1) > 10000.d0)) then               ! NEW: added this entire print statement (if to endif)
+                print*, 'NEW ERROR: DIC !'  
+                print*, 'pco2surf: ',pco2surf
+                print*, 'co2: ',co2
+                print*, 'rhoSW: ', rhoSW
+                print*, 'temp: ',REcoM_T
+                print*, 'tempis: ',tempis
+                print*, 'REcoM_S: ', REcoM_S
+                print*, 'REcoM_Alk: ', REcom_Alk
+                print*, 'REcoM_DIC: ', REcoM_DIC
+                print*, 'REcoM_Si: ', REcoM_Si
+                print*, 'REcoM_Phos: ', REcoM_Phos
+                print*, 'kw660: ',kw660
+                print*, 'LocAtmCO2: ', LocAtmCO2
+                print*, 'Patm: ', Patm
+                print*, 'thick(One): ',thick(One)
+                print*, 'Nmocsy: ', Nmocsy
+                print*, 'Lond: ', Lond
+                print*, 'Latd: ', Latd
+                print*, 'ULoc: ', ULoc
+                print*, 'Loc_ice_conc: ', Loc_ice_conc
+                stop
+            endif
 
-    call flxco2(co2flux, co2ex, dpco2surf,                                                       &
-                ph, pco2surf, fco2, co2, hco3, co3, OmegaA, OmegaC, BetaD, rhoSW, p, tempis, K0, &
-                REcoM_T, REcoM_S, REcoM_Alk, REcoM_DIC, REcoM_Si, REcoM_Phos, kw660, LocAtmCO2, Patm, thick(One), Nmocsy, Lond,Latd, &
-                optCON='mol/m3',optT='Tpot   ',optP='m ',optB='u74',optK1K2='l  ',optKf='dg',optGAS='Pinsitu',optS='Sprc')
+            call flxco2(co2flux, co2ex, dpco2surf,                                                       &
+                        ph, pco2surf, fco2, co2, hco3, co3, OmegaA, OmegaC, BetaD, rhoSW, p, tempis, K0, &
+                        REcoM_T, REcoM_S, REcoM_Alk, REcoM_DIC, REcoM_Si, REcoM_Phos, kw660, LocAtmCO2, Patm, thick(One), Nmocsy, Lond,Latd, &
+                        optCON='mol/m3',optT='Tpot   ',optP='m ',optB='u74',optK1K2='l  ',optKf='dg',optGAS='Pinsitu',optS='Sprc')
 
-! changed optK1K2='l  ' to 'm10'
-  if((co2flux(1)>1.e10) .or. (co2flux(1)<-1.e10)) then
+        ! changed optK1K2='l  ' to 'm10'
+          if((co2flux(1)>1.e10) .or. (co2flux(1)<-1.e10)) then
 !     co2flux(1)=0.0  
       print*, 'ERROR: co2 flux !'
       print*, 'pco2surf: ',pco2surf
