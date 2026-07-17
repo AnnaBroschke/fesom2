@@ -638,6 +638,19 @@ if (enable_coccos) then
           ENDDO    !ilam
        ENDDO     !k
 
+! check input variables
+       if ((mype.eq.0) .and. (n==33)) then
+          write(*,*) 'debug: ak(1,1)', a_k(1,1)
+          write(*,*) 'debug: bt_k(1,1)', bt_k(1,1)
+          write(*,*) 'debug: bb_k(1,1)', bb_k(1,1)
+          !write(*,*) 'debug: aw(1)', aw(1)
+          !write(*,*) 'debug: acdom_k(1,1)', acdom_k(1,1)
+          write(*,*) 'debug: actot(1,1)', actot(1,1)
+          !write(*,*) 'debug: phychl_k(1,1)', phychl_k(1,1)
+          write(*,*) 'debug: aphy_chl_k(1,1)', aphy_chl_k(1,1)
+          write(*,*) 'debug: apart_k(1,1)', apart_k(1,1)
+       endif
+
 ! ------ Propagate three-beam light in the water column -------
 !CEA Some of the routines use drF and others dz_k, why?
          rt_spec_iop = rt_spec_iop + (spec_wtime() - rt_t0_iop)
@@ -645,7 +658,7 @@ if (enable_coccos) then
          IF (darwin_radtrans_niter.GE.0) THEN
            call MONOD_RADTRANS_ITER(                             &
                     Nr,                                          &
-                    dz_k(1:Nr),rmud,                             &
+                    thick(1:Nr),rmud,                            &
                     Edwsf(1:tlam),                               &
                     Eswsf(1:tlam),                               &
                     a_k(1:Nr,1:tlam),                            &
@@ -676,7 +689,7 @@ if (enable_coccos) then
          ELSE
             call MONOD_RADTRANS_DIRECT(                          &
                     Nr,                                          &
-                    dz_k(1:Nr),rmud,                             &
+                    thick(1:Nr),rmud,                            &
                     Edwsf(1:tlam),Eswsf(1:tlam),                 &
                     a_k(1:Nr,1:tlam),                            &
                     bt_k(1:Nr,1:tlam),                           &
@@ -693,6 +706,13 @@ if (enable_coccos) then
          ENDIF
          rt_spec_radtrans = rt_spec_radtrans + (spec_wtime() - rt_t0_rt)
          n_spec_radtrans  = n_spec_radtrans + 1_8
+! check output variables
+       if ((mype.eq.0) .and. (n==33)) then
+          write(*,*) 'debug: Edz(1,1)', Edz(1,1)
+          write(*,*) 'debug: Esz(1,1)', Esz(1,1)
+          write(*,*) 'debug: Euz(1,1)', Euz(1,1)
+       endif
+         
 !     Uses chl from prev timestep (as wavebands does) keep like this in case
 !     need to consider upwelling irradiance as affecting the grid box above
 !     Pass to sms: PARw_k only, but will be for this timestep for RADTRANST
