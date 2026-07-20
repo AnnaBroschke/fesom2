@@ -2607,7 +2607,7 @@ contains
 !     == Routine arguments ==
 !     myThid     :: my Thread Id number
 !sl      integer :: myThid
-      integer, intent(in) :: mype         ! MPI rank
+    integer, intent(in) :: mype         ! MPI rank
 !EOP
 
 !#if defined(__RECOM_WAVEBANDS)
@@ -2615,9 +2615,9 @@ contains
 !     !LOCAL VARIABLES:
 !     == Local variables ==
 ! local variables
-      integer, parameter      :: MAX_LEN_MBUF = 1000
-      CHARACTER(MAX_LEN_MBUF) :: msgBuf
-      character(80)           :: title
+    integer, parameter      :: MAX_LEN_MBUF = 1000
+    CHARACTER(MAX_LEN_MBUF) :: msgBuf
+    character(80)           :: title
 !  character(80)           :: darwin_waterabsorbFile = 'abw25par.dat'
 !  character(80)           :: darwin_surfacespecFile = 'surfspec_13amt6.dat'
 !  character(80)           :: darwin_phytoabsorbFile = 'optics_phyto_recom_carbon_12.dat'
@@ -2686,17 +2686,17 @@ contains
 !-----------------------------------------------------------------------
 
 ! Quanta conversion
-      planck = 6.6256d-34   !Plancks constant J sec
-      c = 2.998d8                 !speed of light m/sec
-      hc = 1.0/(planck*c)
-      oavo = 1.0/6.023d23   ! 1/Avogadros number
-      hcoavo = hc*oavo
-      do i = 1,tlam
-       rlamm = darwin_waves(i)*1.0d-9  !lambda in m
-       WtouEins(i) = 1.0d6*rlamm*hcoavo      !Watts to uEin/s conversion
-       IF ( rlamm .EQ. 0.0 ) THEN
-        WRITE(msgBuf,'(2A)') 'RECOM_READPARMS: ',    &
-       'please provide wavelengths in darwin_waves.'
+       planck = 6.6256d-34   !Plancks constant J sec
+       c = 2.998d8                 !speed of light m/sec
+       hc = 1.0/(planck*c)
+       oavo = 1.0/6.023d23   ! 1/Avogadros number
+       hcoavo = hc*oavo
+       do i = 1,tlam
+          rlamm = darwin_waves(i)*1.0d-9  !lambda in m
+          WtouEins(i) = 1.0d6*rlamm*hcoavo      !Watts to uEin/s conversion
+          IF ( rlamm .EQ. 0.0 ) THEN
+             WRITE(msgBuf,'(2A)') 'RECOM_READPARMS: ',    &
+                  'please provide wavelengths in darwin_waves.'
 !sl        CALL PRINT_ERROR( msgBuf, myThid )
         STOP 'ABNORMAL END: S/R RECOM_READPARMS'
        ENDIF
@@ -2727,31 +2727,31 @@ contains
 
 ! if waveband boundaries not given, compute from representative values
 ! these will be used to compute waveband widths
-      do i=1,tlam+1
-        if (darwin_wavebands(i).LE.0.0d0) then
-!         put boundaries half-way between central values
-!         but first and last boundary are at first and last "central" value
-          if (i.eq.1) then
-            darwin_wavebands(i) = real(pwaves(1))
-          else
-             if (i.le.tlam) then
-                darwin_wavebands(i) = 0.5*(real(pwaves(i-1))+real(pwaves(i)))
+       do i=1,tlam+1
+          if (darwin_wavebands(i).LE.0.0d0) then
+             !         put boundaries half-way between central values
+             !         but first and last boundary are at first and last "central" value
+             if (i.eq.1) then
+                darwin_wavebands(i) = real(pwaves(1))
              else
-                darwin_wavebands(i) = real(pwaves(tlam))
-              endif
-           endif
-         endif
+                if (i.le.tlam) then
+                   darwin_wavebands(i) = 0.5*(real(pwaves(i-1))+real(pwaves(i)))
+                else
+                   darwin_wavebands(i) = real(pwaves(tlam))
+                endif
+             endif
+          endif
        enddo
 
       !sl WRITE(*,*) ' mype = ', mype,  ' 3 darwin_wavebands = ', darwin_wavebands
 
 ! waveband widths used to compute total PAR and alpha_mean
-      wb_totalWidth = 0.0d0
-      do i=1,tlam
-        wb_width(i) = darwin_wavebands(i+1) - darwin_wavebands(i)
-        wb_totalWidth = wb_totalWidth + wb_width(i)
-!       allow for zero-width wavebands...
-        if (wb_width(i).LT.0.0d0) then
+       wb_totalWidth = 0.0d0
+       do i=1,tlam
+          wb_width(i) = darwin_wavebands(i+1) - darwin_wavebands(i)
+          wb_totalWidth = wb_totalWidth + wb_width(i)
+          !       allow for zero-width wavebands...
+          if (wb_width(i).LT.0.0d0) then
 !sl          WRITE(msgBuf,'(2A,I3)') 'WAVEBANDS_INIT_FIXED: ',       &
 !sl          'negative waveband width encountered, waveband: ', i
 !sl          CALL PRINT_ERROR( msgBuf, myThid )
@@ -2996,7 +2996,7 @@ if (recom_debug) print *, achar(27)//'[36m'//'     --> surfacespec file'//achar(
       endif
 endif  ! no OASIM
 ! absorption by cdom
-if (.not. RECOM_CALC_ACDOM) then
+       if (.not. RECOM_CALC_ACDOM) then
 ! if no file given then CDOM is zero
       if (darwin_acdomFile.NE. ' '  ) THEN
  if (recom_debug) print *, achar(27)//'[36m'//'     --> acdom file'//achar(27)//'[0m'             
@@ -3025,174 +3025,135 @@ if (.not. RECOM_CALC_ACDOM) then
 else  !/* RECOM_CALC_ACDOM */
 ! for 3-D or for direct comparison to RADTRANS would need the same formulation for CDOM as in radtrans.
 !   CDOM absorption exponent
-      nlaCDOM = 0
-      do ilam = 1,tlam
-       if (pwaves(ilam) .eq. darwin_lambda_aCDOM) nlaCDOM = ilam
-       rlamm = float(pwaves(ilam))
-       excdom(ilam) = exp(-darwin_Sdom*(rlamm-darwin_lambda_aCDOM))
-      enddo
-      if (nlaCDOM.eq.0) then
-        WRITE(msgBuf,'(A,I3,A)')                                      &
-            'WAVEBANDS_INIT_FIXED: no waveband found at ',            &
-             darwin_lambda_aCDOM, ' nm (needed for RECOM_CALC_ACDOM).'
-!sl        CALL PRINT_ERROR( msgBuf, myThid )
-        STOP 'ABNORMAL END: S/R WAVEBANDS_INIT_FIXED 10'
-      endif
+          nlaCDOM = 0
+          do ilam = 1,tlam
+             if (pwaves(ilam) .eq. darwin_lambda_aCDOM) nlaCDOM = ilam
+             rlamm = float(pwaves(ilam))
+             excdom(ilam) = exp(-darwin_Sdom*(rlamm-darwin_lambda_aCDOM))
+          enddo
+          if (nlaCDOM.eq.0) then
+             WRITE(msgBuf,'(A,I3,A)')                                      &
+                  'WAVEBANDS_INIT_FIXED: no waveband found at ',            &
+                  darwin_lambda_aCDOM, ' nm (needed for RECOM_CALC_ACDOM).'
+             STOP 'ABNORMAL END: S/R WAVEBANDS_INIT_FIXED 10'
+          endif
 
-      WRITE(msgBuf,'(A,1P1E20.12)')                                   &
-           'WAVEBANDS_INIT_FIXED: darwin_aCDOM_fac = ',darwin_aCDOM_fac
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                &
-!sl                          SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A,1P1E20.12)')                                   &
-            'WAVEBANDS_INIT_FIXED: darwin_Sdom = ', darwin_Sdom
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                &
-!sl                          SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A,I3,A,I4)')                                     &
-           'WAVEBANDS_INIT_FIXED: nlaCDOM = ', nlaCDOM, ', lambda = ',&
-            pwaves(nlaCDOM)
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                &
-!sl                         SQUEEZE_RIGHT, 1 )
-endif !/* RECOM_CALC_ACDOM */
+          WRITE(msgBuf,'(A,1P1E20.12)')                                   &
+               'WAVEBANDS_INIT_FIXED: darwin_aCDOM_fac = ',darwin_aCDOM_fac
+          WRITE(msgBuf,'(A,1P1E20.12)')                                   &
+               'WAVEBANDS_INIT_FIXED: darwin_Sdom = ', darwin_Sdom
+          WRITE(msgBuf,'(A,I3,A,I4)')                                     &
+               'WAVEBANDS_INIT_FIXED: nlaCDOM = ', nlaCDOM, ', lambda = ',&
+               pwaves(nlaCDOM)
+       endif !/* RECOM_CALC_ACDOM */
 
 
-if (RECOM_CALC_REFLEC) then
+       if (RECOM_CALC_REFLEC) then
 !     find waveband index for diagnostics
-      if (darwin_diag_acdom_ilam.GE.100) then
-       do ilam = 1,tlam
-        if (pwaves(ilam) .eq. darwin_diag_acdom_ilam) then
-          darwin_diag_acdom_ilam = ilam
-          goto 60
-        endif
+          if (darwin_diag_acdom_ilam.GE.100) then
+             do ilam = 1,tlam
+                if (pwaves(ilam) .eq. darwin_diag_acdom_ilam) then
+                   darwin_diag_acdom_ilam = ilam
+                   goto 60
+                endif
+             enddo
+             WRITE(msgBuf,'(2A,I3,A)') 'WAVEBANDS_INIT_FIXED: ',            &
+                  'darwin_diag_acdom_ilam =',darwin_diag_acdom_ilam,             &
+                  ' not found in darwin_waves'
+             STOP 'ABNORMAL END: S/R WAVEBANDS_INIT_FIXED 11'
+60           continue
+          endif
+
+          WRITE(msgBuf,'(A,I3,A,I4)')                                     &
+               'WAVEBANDS_INIT_FIXED: Index diag ilam = ',               &
+               darwin_diag_acdom_ilam, ', lambda = ',                    &
+               pwaves(darwin_diag_acdom_ilam)
+       endif
+
+       WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
+       WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: wavebands:'
+       WRITE(msgBuf,'(2A)') 'WAVEBANDS_INIT_FIXED: ',                  &
+            ' idx       low   rep      high    width'
+       do i=1,tlam
+          WRITE(msgBuf,'(A,I4,F10.3,I6,F10.3,F9.3)')                    &
+               'WAVEBANDS_INIT_FIXED: ', i,                                  &
+               darwin_wavebands(i),pwaves(i),darwin_wavebands(i+1),wb_width(i)
        enddo
-       WRITE(msgBuf,'(2A,I3,A)') 'WAVEBANDS_INIT_FIXED: ',            &
-       'darwin_diag_acdom_ilam =',darwin_diag_acdom_ilam,             &
-       ' not found in darwin_waves'
-!sl       CALL PRINT_ERROR( msgBuf, myThid )
-       STOP 'ABNORMAL END: S/R WAVEBANDS_INIT_FIXED 11'
-60     continue
-      endif
+       WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
 
-      WRITE(msgBuf,'(A,I3,A,I4)')                                     &
-            'WAVEBANDS_INIT_FIXED: Index diag ilam = ',               &
-            darwin_diag_acdom_ilam, ', lambda = ',                    &
-            pwaves(darwin_diag_acdom_ilam)
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                &
-!sl                          SQUEEZE_RIGHT, 1 )
-endif
-
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                &
-!sl                         SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: wavebands:'
-!sl      CALL PRINT_MESSAGE(msgBuf,standardMessageUnit,                  &
-!sl                         SQUEEZE_RIGHT,myThid)
-      WRITE(msgBuf,'(2A)') 'WAVEBANDS_INIT_FIXED: ',                  &
-         ' idx       low   rep      high    width'
-!sl      CALL PRINT_MESSAGE(msgBuf,standardMessageUnit,                  &
-!sl                        SQUEEZE_RIGHT,myThid)
-      do i=1,tlam
-        WRITE(msgBuf,'(A,I4,F10.3,I6,F10.3,F9.3)')                    &
-        'WAVEBANDS_INIT_FIXED: ', i,                                  &
-        darwin_wavebands(i),pwaves(i),darwin_wavebands(i+1),wb_width(i)
-!sl        CALL PRINT_MESSAGE(msgBuf,standardMessageUnit,                &
-!sl                         SQUEEZE_RIGHT,myThid)
-      enddo
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                &
-!sl                         SQUEEZE_RIGHT, 1 )
-if (.not. RECOM_CALC_APART) then
+       if (.not. RECOM_CALC_APART) then
 !   absorption and scattering by particles
-      if (darwin_particleabsorbFile .NE. ' '  ) THEN
-!sl        CALL MDSFINDUNIT( iUnit, myThid )
-        open(iUnit,file=darwin_particleabsorbFile,                    &
-                                 status='old',form='formatted')
-        do i = 1,6                    ! six lines of text for the header
-         read(iUnit,'(a50)')title     ! trucates or pads (with spaces) to 50 characters length
-        enddo
-        do ilam = 1,tlam
-         read(iUnit,'(I4,3E15.5)')splambda,sap,sbp,sbbp
-         if (splambda.NE.pwaves(ilam)) then
-           WRITE(msgBuf,'(2A)') 'WAVEBANDS_INIT_FIXED: ',             &
-          "wavelength for particle spectrum doesn't match darwin_waves:"
-!sl           CALL PRINT_ERROR( msgBuf, myThid )                         
-           WRITE(msgBuf,'(2A,I3,A,I4,A,I4)') 'WAVEBANDS_INIT_FIXED: ',&
-           'ilam', ilam, ': ', splambda, ' versus ', pwaves(ilam)
-!sl           CALL PRINT_ERROR( msgBuf, myThid )
-           STOP 'ABNORMAL END: S/R WAVEBANDS_INIT_FIXED 12'
-         endif
-         apart(ilam) = sap
-         bpart(ilam) = sbp
-         bbpart(ilam) = sbbp
-         apart_P(ilam) = sap/darwin_part_size_P
-         bpart_P(ilam) = sbp/darwin_part_size_P
-         bbpart_P(ilam) = sbbp/darwin_part_size_P
-        enddo
-        close(iUnit)
-      else
-        do ilam = 1,tlam
-         apart(ilam) = 0.0d0
-         bpart(ilam) = 0.0d0
-         bbpart(ilam) = 0.0d0
-         apart_P(ilam) = 0.0d0
-         bpart_P(ilam) = 0.0d0
-         bbpart_P(ilam) = 0.0d0
-        enddo
-      endif
-else
-      nlaAPAR = 0
-      do ilam = 1,tlam
-       if (pwaves(ilam) .eq. darwin_lambda_aPart) nlaAPAR = ilam
-       rlamm = float(pwaves(ilam))
-       exapar(ilam) = exp(-darwin_Sapar*(rlamm-darwin_lambda_aPart))
-      enddo
-      nlaBPAR = 0
-      do ilam = 1,tlam
-       if (pwaves(ilam) .eq. darwin_lambda_bPart) nlaBPAR = ilam
-       rlamm = float(pwaves(ilam))
-       exbpar(ilam) = (darwin_lambda_bPart/rlamm)**darwin_Sbpar
-      enddo
-endif ! /* RECOM_CALC_APART */
-
+          if (darwin_particleabsorbFile .NE. ' '  ) THEN
+             open(iUnit,file=darwin_particleabsorbFile,                    &
+                  status='old',form='formatted')
+             do i = 1,6                    ! six lines of text for the header
+                read(iUnit,'(a50)')title     ! trucates or pads (with spaces) to 50 characters length
+             enddo
+             do ilam = 1,tlam
+                read(iUnit,'(I4,3E15.5)')splambda,sap,sbp,sbbp
+                if (splambda.NE.pwaves(ilam)) then
+                   WRITE(msgBuf,'(2A)') 'WAVEBANDS_INIT_FIXED: ',             &
+                        "wavelength for particle spectrum doesn't match darwin_waves:"
+                   WRITE(msgBuf,'(2A,I3,A,I4,A,I4)') 'WAVEBANDS_INIT_FIXED: ',&
+                        'ilam', ilam, ': ', splambda, ' versus ', pwaves(ilam)
+                   STOP 'ABNORMAL END: S/R WAVEBANDS_INIT_FIXED 12'
+                endif
+                apart(ilam) = sap
+                bpart(ilam) = sbp
+                bbpart(ilam) = sbbp
+                apart_P(ilam) = sap/darwin_part_size_P
+                bpart_P(ilam) = sbp/darwin_part_size_P
+                bbpart_P(ilam) = sbbp/darwin_part_size_P
+             enddo
+             close(iUnit)
+          else
+             do ilam = 1,tlam
+                apart(ilam) = 0.0d0
+                bpart(ilam) = 0.0d0
+                bbpart(ilam) = 0.0d0
+                apart_P(ilam) = 0.0d0
+                bpart_P(ilam) = 0.0d0
+                bbpart_P(ilam) = 0.0d0
+             enddo
+          endif
+       else
+          nlaAPAR = 0
+          do ilam = 1,tlam
+             if (pwaves(ilam) .eq. darwin_lambda_aPart) nlaAPAR = ilam
+             rlamm = float(pwaves(ilam))
+             exapar(ilam) = exp(-darwin_Sapar*(rlamm-darwin_lambda_aPart))
+          enddo
+          nlaBPAR = 0
+          do ilam = 1,tlam
+             if (pwaves(ilam) .eq. darwin_lambda_bPart) nlaBPAR = ilam
+             rlamm = float(pwaves(ilam))
+             exbpar(ilam) = (darwin_lambda_bPart/rlamm)**darwin_Sbpar
+          enddo
+       endif ! /* RECOM_CALC_APART */
 
 !
 ! PRINT A SUMMARY (in STDOUT)
 !
 !     Incoming Light
-if (.not. OASIM) then
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: surface spectrum:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,            &
-!sl                         SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED:  lam      sf'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,            &
-!sl                         SQUEEZE_RIGHT, 1 )
-      do ilam = 1,tlam
-        WRITE(msgBuf,'(A,I4,F15.6)') 'WAVEBANDS_INIT_FIXED: ',    &
-           pwaves(ilam), sf(ilam)
-!sl        CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,          &
-!sl                           SQUEEZE_RIGHT, 1 )
-      enddo
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,            &
-!sl                         SQUEEZE_RIGHT, 1 )
-endif
+       if (.not. OASIM) then
+          WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: surface spectrum:'
+          WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED:  lam      sf'
+          do ilam = 1,tlam
+             WRITE(msgBuf,'(A,I4,F15.6)') 'WAVEBANDS_INIT_FIXED: ',    &
+                  pwaves(ilam), sf(ilam)
+          enddo
+          WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
+       endif
 !
 !     Water absorption/scatter/backsc.
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: water spectra:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,            &
-!sl                          SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED: ',             &
-          ' lam         aw        bw'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,            &
-!sl                          SQUEEZE_RIGHT, 1 )
-      do ilam = 1,tlam
-        WRITE(msgBuf,'(A,I4,F15.4,F10.4)') 'WAVEBANDS_INIT_FIXED: ', &
-          pwaves(ilam), aw(ilam), bw(ilam)
-!sl        CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,             &
-!sl                           SQUEEZE_RIGHT, 1 )
-      enddo
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,               &
-!sl                          SQUEEZE_RIGHT, 1 )
+       WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: water spectra:'
+       WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED: ',             &
+            ' lam         aw        bw'
+       do ilam = 1,tlam
+          WRITE(msgBuf,'(A,I4,F15.4,F10.4)') 'WAVEBANDS_INIT_FIXED: ', &
+               pwaves(ilam), aw(ilam), bw(ilam)
+       enddo
+       WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
 !
 !     Phyto absorption/scatter/backsc.
       WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: phyto spectra:'
@@ -3219,79 +3180,54 @@ endif
       enddo
 !
 !     Particulate absorption/scatter/backsc.
-if (.not. RECOM_CALC_APART) then
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: particulate spectra:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                  &
-!sl                          SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED: ',                   &
-           ' lam      apart          bpart          bbpart'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                  &
-!sl                          SQUEEZE_RIGHT, 1 )
-      do ilam = 1,tlam
-        WRITE(msgBuf,'(A,I4,1P3G15.6)')'WAVEBANDS_INIT_FIXED: ',        &
-           pwaves(ilam), apart(ilam), bpart(ilam), bbpart(ilam)
-!sl        CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                &
-!sl                            SQUEEZE_RIGHT, 1 )
-      enddo
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                  &
-!sl                          SQUEEZE_RIGHT, 1 )
-!
-      WRITE(msgBuf,'(2A)') 'WAVEBANDS_INIT_FIXED: particulate spectra ', &
-                         'in phosphorus units:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                   &
-!sl                          SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED: ',                    &
-           ' lam      apart_P        bpart_P        bbpart_P'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                   &
-!sl                          SQUEEZE_RIGHT, 1 )
-      do ilam = 1,tlam
-        WRITE(msgBuf,'(A,I4,2F15.9,F15.12)') 'WAVEBANDS_INIT_FIXED: ',   &
-           pwaves(ilam), apart_P(ilam), bpart_P(ilam), bbpart_P(ilam)
-!sl        CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                 &
-!sl                            SQUEEZE_RIGHT, 1 )
-      enddo
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                   &
-!sl                          SQUEEZE_RIGHT, 1 )
-endif
+       if (.not. RECOM_CALC_APART) then
+          WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: particulate spectra:'
+          WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED: ',                   &
+               ' lam      apart          bpart          bbpart'
+          do ilam = 1,tlam
+             WRITE(msgBuf,'(A,I4,1P3G15.6)')'WAVEBANDS_INIT_FIXED: ',        &
+                  pwaves(ilam), apart(ilam), bpart(ilam), bbpart(ilam)
+          enddo
+          WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
+          WRITE(msgBuf,'(2A)') 'WAVEBANDS_INIT_FIXED: particulate spectra ', &
+               'in phosphorus units:'
+          WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED: ',                    &
+               ' lam      apart_P        bpart_P        bbpart_P'
+          do ilam = 1,tlam
+             WRITE(msgBuf,'(A,I4,2F15.9,F15.12)') 'WAVEBANDS_INIT_FIXED: ',   &
+                  pwaves(ilam), apart_P(ilam), bpart_P(ilam), bbpart_P(ilam)
+          enddo
+          WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
+       endif
 !
 !     CDOM absorption
-if (.not. RECOM_CALC_ACDOM) then
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: CDOM spectrum:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                   &
-!sl                          SQUEEZE_RIGHT, 1 )
-      WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED:  lam   aCDOM'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                   &
-!sl                          SQUEEZE_RIGHT, 1 )
-      do ilam = 1,tlam
-        WRITE(msgBuf,'(A,I4,F10.4)') 'WAVEBANDS_INIT_FIXED: ',           &
-           pwaves(ilam), acdom(ilam)
-!sl        CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                 &
-!sl                            SQUEEZE_RIGHT, 1 )
-      enddo
-      WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
-!sl      CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,                   &
-!sl                         SQUEEZE_RIGHT, 1 )
-endif
+       if (.not. RECOM_CALC_ACDOM) then
+          WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED: CDOM spectrum:'
+          WRITE(msgBuf,'(A,A)') 'WAVEBANDS_INIT_FIXED:  lam   aCDOM'
+          do ilam = 1,tlam
+             WRITE(msgBuf,'(A,I4,F10.4)') 'WAVEBANDS_INIT_FIXED: ',           &
+                  pwaves(ilam), acdom(ilam)
+          enddo
+          WRITE(msgBuf,'(A)') 'WAVEBANDS_INIT_FIXED:'
+       endif
 
-if (RECOM_RADTRANS) then
+       if (RECOM_RADTRANS) then
 !     constants
-      pid = DACOS(-1.0D0)
-      radd = 180.0D0/pid
-endif
+          pid = DACOS(-1.0D0)
+          radd = 180.0D0/pid
+       endif
 
 !sl      _END_MASTER(myThid)
 !sl     endif
 
 !Sl#endif /* RECOM_WAVEBANDS */
 
-      return
-      end subroutine wavebands_init_fixed
+    return
+  end subroutine wavebands_init_fixed
 
 
   SUBROUTINE WAVEBANDS_INIT_VARI(mype)
-       implicit none
+    implicit none
 !     == Global variables ===
 !#include "SIZE.h"
 !#include "SPECTRAL_SIZE.h"
@@ -3302,7 +3238,7 @@ endif
 !     == Routine arguments ==
 !     myThid     :: my Thread Id number
 !sl       INTEGER   :: myThid
-       integer, intent(in) :: mype         ! MPI rank
+    integer, intent(in) :: mype         ! MPI rank
 !CEOP
 
 !sl#if defined(__RECOM_WAVEBANDS)
@@ -3336,17 +3272,17 @@ endif
 !          do nap=1, tnabp
 !          if (ap_type(np).eq.1) then
 
-           do i = 1,tlam
-              aphy_chl(i) = ap(1,i)
-              aphy_chl_ps(i) = ap_ps(1,i)
-if (RECOM_RADTRANS) then
-              bphy_chl(i) = bp(1,i)
-if (DAR_NONSPECTRAL_BACKSCATTERING_RATIO) then
-              bbphy_chl(i) = bp(1,i)*darwin_bbphy(1)
-else
-              bbphy_chl(i) = bbp(1,i)
-endif
-endif
+    do i = 1,tlam
+       aphy_chl(i) = ap(1,i)
+       aphy_chl_ps(i) = ap_ps(1,i)
+       if (RECOM_RADTRANS) then
+          bphy_chl(i) = bp(1,i)
+          if (DAR_NONSPECTRAL_BACKSCATTERING_RATIO) then
+             bbphy_chl(i) = bp(1,i)*darwin_bbphy(1)
+          else
+             bbphy_chl(i) = bbp(1,i)
+          endif
+       endif
 !           enddo
 !          endif
         
@@ -3391,50 +3327,52 @@ endif
            enddo
 !          endif  
 !         enddo
+    write(*,*) 'debug in init_vari 1: aphy_chl(1)', aphy_chl(1)
 
 !SL we have to extend to account for more PFTs (cocco and phaeo)
-          if(ap_type(1).eq.0) then
-           do i=1,tlam
-           aphy_chl(i) = 9.9d2
-           aphy_chl_ps(i) = 9.9d2
-if (RECOM_RADTRANS) then
-           bphy_chl(i) = 9.9d2
-           bbphy_chl(i) = 9.9d2
-endif
-           enddo
+    if(ap_type(1).eq.0) then
+       do i=1,tlam
+          aphy_chl(i) = 9.9d2
+          aphy_chl_ps(i) = 9.9d2
+          if (RECOM_RADTRANS) then
+             bphy_chl(i) = 9.9d2
+             bbphy_chl(i) = 9.9d2
           endif
-          if(ap_type(2).eq.0) then
-           do i=1,tlam
-           aphy_chl_dia(i) = 8.9d2
-           aphy_chl_ps_dia(i) = 8.9d2
-if (RECOM_RADTRANS) then
-           bphy_chl_dia(i) = 8.9d2
-           bbphy_chl_dia(i) = 8.9d2
-endif
-           enddo
+       enddo
+    endif
+    if(ap_type(2).eq.0) then
+       do i=1,tlam
+          aphy_chl_dia(i) = 8.9d2
+          aphy_chl_ps_dia(i) = 8.9d2
+          if (RECOM_RADTRANS) then
+             bphy_chl_dia(i) = 8.9d2
+             bbphy_chl_dia(i) = 8.9d2
           endif
-          if (enable_coccos) then
-          if(ap_type(3).eq.0) then
-           do i=1,tlam
-           aphy_chl_cocco(i) = 8.9d2
-           aphy_chl_ps_cocco(i) = 8.9d2
-if (RECOM_RADTRANS) then
-           bphy_chl_cocco(i) = 8.9d2
-           bbphy_chl_cocco(i) = 8.9d2
-endif
-           enddo
-          endif
-          if(ap_type(4).eq.0) then
-           do i=1,tlam
-           aphy_chl_phaeo(i) = 8.9d2
-           aphy_chl_ps_phaeo(i) = 8.9d2
-if (RECOM_RADTRANS) then
-           bphy_chl_phaeo(i) = 8.9d2
-           bbphy_chl_phaeo(i) = 8.9d2
-endif
-           enddo
-          endif          
-          endif        
+       enddo
+    endif
+    if (enable_coccos) then
+       if(ap_type(3).eq.0) then
+          do i=1,tlam
+             aphy_chl_cocco(i) = 8.9d2
+             aphy_chl_ps_cocco(i) = 8.9d2
+             if (RECOM_RADTRANS) then
+                bphy_chl_cocco(i) = 8.9d2
+                bbphy_chl_cocco(i) = 8.9d2
+             endif
+          enddo
+       endif
+       if(ap_type(4).eq.0) then
+          do i=1,tlam
+             aphy_chl_phaeo(i) = 8.9d2
+             aphy_chl_ps_phaeo(i) = 8.9d2
+             if (RECOM_RADTRANS) then
+                bphy_chl_phaeo(i) = 8.9d2
+                bbphy_chl_phaeo(i) = 8.9d2
+             endif
+          enddo
+       endif
+    endif
+    write(*,*) 'debug in init_vari 1: aphy_chl(1)', aphy_chl(1)
 !#endif /* RECOM_WAVEBANDS */
 
 !-----------------------------------------------------------------------
@@ -3520,6 +3458,7 @@ endif
 
   return
   end SUBROUTINE WAVEBANDS_INIT_VARI
+
   SUBROUTINE MONOD_ACDOM(                                        &
 !if (RECOM_CDOM) then
                              Nn, cdomlocal,                      &
