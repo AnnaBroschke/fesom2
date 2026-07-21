@@ -3330,7 +3330,6 @@ endif
            enddo
 !          endif  
 !         enddo
-    if (mype==0) write(*,*) 'debug in init_vari 1: aphy_chl(1)', aphy_chl(1)
 
 !SL we have to extend to account for more PFTs (cocco and phaeo)
     if(ap_type(1).eq.0) then
@@ -3375,7 +3374,6 @@ endif
           enddo
        endif
     endif
-    if (mype==0) write(*,*) 'debug in init_vari 1: aphy_chl(1)', aphy_chl(1)
 !#endif /* RECOM_WAVEBANDS */
 
 !-----------------------------------------------------------------------
