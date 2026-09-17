@@ -24,7 +24,7 @@ subroutine init_dim_l_pdaf(step, domain_p_all, dim_l)
   use coupled_da_mod, &
        only: isweep, type_sweep, cda_bio, cda_phy
   use parallel_pdaf_mod, &
-       only: abort_parallel
+       only: abort_parallel, mype_model
   use fesom_pdaf, &
        only: mesh_fesom, nlmax, r2g
   use statevector_pdaf, &
@@ -32,7 +32,8 @@ subroutine init_dim_l_pdaf(step, domain_p_all, dim_l)
        bgcmin, bgcmax, phymin, phymax
   use fesom_pdaf, &
        only: myDim_nod2D
-  USE PDAFomi, ONLY: PDAFomi_set_debug_flag
+  USE PDAF, ONLY: PDAFomi_set_debug_flag, PDAF_set_debug_flag
+
 
   implicit none
 
@@ -55,6 +56,10 @@ subroutine init_dim_l_pdaf(step, domain_p_all, dim_l)
 ! ********************************************************
 ! ***  Account for multi sweeps in local analysis loop ***
 ! ********************************************************
+CALL PDAF_set_debug_flag(0)
+CALL PDAFomi_set_debug_flag(0)
+if ( mype_model==0 .and. domain_p_all==6) CALL PDAF_set_debug_flag(1)
+if ( mype_model==0 .and. domain_p_all==6) CALL PDAFomi_set_debug_flag(1) 
 
   if (domain_p_all <= myDim_nod2D) then
      domain_p = domain_p_all

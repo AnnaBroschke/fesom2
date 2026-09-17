@@ -56,8 +56,10 @@ module obs_rrs_cci_pdafomi
        only: n_sweeps 
   use assim_pdaf_mod, &
        only: obs_PP
+#if defined(__RECOM_WAVEBANDS)
   use fesom_pdaf, &
 	   only: tlam
+#endif
 
   implicit none
   save
@@ -88,9 +90,10 @@ module obs_rrs_cci_pdafomi
   
   character(len=300) :: path_bias
   character(len=100) :: file_bias_prefix
-  
+
+ real :: Q_factor = 3.0            ! Q-factor eq. 11 Evas paper
+#if defined(__RECOM_WAVEBANDS)
   real, parameter :: base10toE = 2.302585092994 ! = 1.0/(LOG10(EXP(1.0)))
-  
   ! Spectral Bands
   integer, parameter :: nbands_rrs = 6
   character(len=3), parameter :: band_str(nbands_rrs) = &
@@ -102,9 +105,8 @@ module obs_rrs_cci_pdafomi
        (/ 400.0, 425.0, 450.0, 475.0, 500.0, 525.0, 550.0, 575.0, &
           600.0, 625.0, 650.0, 675.0, 700.0 /) 
           
-  real :: Q_factor = 3.0            ! Q-factor eq. 11 Evas paper
   real    :: rms_obs_rrs_cci(nbands_rrs)      ! Observation error standard deviation
-  
+#endif
 
 ! ***********************************************************************
 ! *** The following two data types are used in PDAFomi                ***
@@ -197,7 +199,6 @@ contains
 !! Further variables are set when the routine PDAFomi_gather_obs is called.
 !!
   subroutine init_dim_obs_rrs_cci(step, dim_obs)
-
     use PDAF, &
          only: PDAFomi_gather_obs
     use assim_pdaf_mod, &
@@ -221,7 +222,7 @@ contains
 ! *** Arguments ***
     integer, intent(in)    :: step       !< Current time step
     integer, intent(inout) :: dim_obs    !< Dimension of full observation vector
-
+#if defined(__RECOM_WAVEBANDS)
 ! *** Local variables ***
     integer :: i, b, iter_file, i_obs       ! Counters
     integer :: dim_obs_p                 ! number of PE-local observations
@@ -302,6 +303,7 @@ contains
     allocate(all_std_p (myDim_nod2D,nbands_rrs))
     allocate(all_bias_p(myDim_nod2D,nbands_rrs))
 
+
     ! Position to read from file
     iter_file = daynew
     
@@ -313,14 +315,27 @@ contains
             ' h; read at ', iter_file
     end if
 
+   ! Init interpol wights and bracets for every obs
+   do b = 1, nbands_rrs
+        call get_band_weights(obs_wavelength(b), l_lo_band(b), l_hi_band(b), &
+            w_lo_band(b), w_hi_band(b))
+    if (mype_filter ==0) WRITE(*,*) 'WAVEBANDS', b,' ', obs_wavelength(b),' ', l_lo_band(b),' ', l_hi_band(b),' ', &
+            w_lo_band(b),' ', w_hi_band(b)
+    end do
+
+
+    if (mype_filter == 0)WRITE(*,*) 'WAVEBANDS are', obs_wavelength
+    if (mype_filter==0) WRITE(*,*) 'WAVEBANDS try open file', trim(path_obs_rrs_cci)//trim(obs_file)
+
     ! Read observation
          
     stat(1) = NF_OPEN(trim(path_obs_rrs_cci)//trim(obs_file), NF_NOWRITE, fileid)     
     
-    do b = 1, tlam
-    
+    do b = 1, nbands_rrs
+        
+
 		varname_obs = 'obs_'//trim(band_str(b))
-        varname_std = 'std_'//trim(band_str(b))
+                varname_std = 'std_'//trim(band_str(b))
 
  
 		! *** Read state estimate ***
@@ -373,8 +388,7 @@ contains
             ' h; read at ', iter_file
     end if
     
-    do b =1, tlam
-    
+    do b =1, nbands_rrs
     
 		if (bias_obs_rrs_cci/=0.0) then
 		   
@@ -420,7 +434,7 @@ contains
     exclude_ice: if (rrs_cci_exclude_ice) then
 
        cnt_ex_ice_p = 0
-       do b = 1, tlam
+       do b = 1, nbands_rrs
 		   do i = 1, myDim_nod2D
 			  if ((mean_ice_p(i) > 0.0) &
 				 .and. &
@@ -461,60 +475,77 @@ contains
 
     ! *** Count PE-local number of observations ***
     dim_obs_p = 0
-    do b =1, tlam
-		do i = 1, myDim_nod2d
-		   if (abs(all_obs_p(i,b)) < 999.0) dim_obs_p=dim_obs_p+1
-		end do
-	end do
+    do b =1, nbands_rrs
+                do i = 1, myDim_nod2d
+                   if (abs(all_obs_p(i,b)) < 999.0) dim_obs_p=dim_obs_p+1
+               end do
+        end do
 
     haveobs: if(dim_obs_p>0) then
     
-		! *** Initialize index vector of observed surface nodes ***
-		! This array has a many rows as required for the observation operator
-		! 1 if observations are at grid points; >1 if interpolation is required
-		! 1 if one model field is required; >1 if value is to be derived from multiple model fields
-		
-		allocate(thisobs%id_obs_p(2, dim_obs_p))
-		allocate(obs_include_index(dim_obs_p))
-        allocate(thisobs%icoeff_p(2, dim_obs_p))
-        allocate(obs_band_index(dim_obs_p))
+                ! *** Initialize index vector of observed surface nodes ***
+                ! This array has a many rows as required for the observation operator
+                ! 1 if observations are at grid points; >1 if interpolation is required
+                ! 1 if one model field is required; >1 if value is to be derived from multiple model fields
+                
+                allocate(thisobs%id_obs_p(6, dim_obs_p))
+                allocate(obs_include_index(dim_obs_p))
+                allocate(thisobs%icoeff_p(2, dim_obs_p))
+                allocate(obs_band_index(dim_obs_p))
 
-		i_obs=0
-		do b = 1, tlam
-			do i = 1, myDim_nod2d
-			   if (abs(all_obs_p(i,b)) < 999.0) then
-				  i_obs = i_obs + 1
-				  
-				  ! index for state vector
-				  ! row 1: lower band
-				  thisobs%id_obs_p(1, i_obs) = &
-				  (i-1) * (nlmax) + 1 + sfields(id%Eutop3D(l_lo_band(b)))%off
-				  
-				  ! row 2: higher band
-				  thisobs%id_obs_p(2, i_obs) = &
-				  (i-1) * (nlmax) + 1 + sfields(id% Eutop3D(l_hi_band(b)))%off
-				  
-				  thisobs%icoeff_p(1, i_obs) = w_lo_band(b)
-                  thisobs%icoeff_p(2, i_obs) = w_hi_band(b)
-				  
-				  ! index for all_obs_p and surface nod2d vector, respectively. 
-				  obs_include_index(i_obs) = i
-				  obs_band_index(i_obs)    = b
-			   endif
-			enddo
-		end do
-		
+                i_obs=0
+                do b = 1, nbands_rrs
+                        do i = 1, myDim_nod2d
+                           if (abs(all_obs_p(i,b)) < 999.0) then
+                                 i_obs = i_obs + 1
+                                  
+                                  ! index for state vector
+                                  ! row 1: lower band Eutop
+                                  thisobs%id_obs_p(1, i_obs) = &
+                                  (i-1) * (nlmax) + 1 + sfields(id%Eutop3D(l_lo_band(b)))%off
 
-		! *** Initialize PE-local vectors of observations ***
-		allocate(obs_p(dim_obs_p))
-		allocate(obs_error_p(dim_obs_p))
-		
-		do i = 1, dim_obs_p
-			b = obs_band_index(i)
-			! de-bias observed Rrs 
-            obs_p(i)       = real(all_obs_p(obs_include_index(i), b), 8) &
+                                  ! row 2: higher band Eutop
+                                  thisobs%id_obs_p(2, i_obs) = &
+                                  (i-1) * (nlmax) + 1 + sfields(id% Eutop3D(l_hi_band(b)))%off
+
+                                  ! row 3: lower band Ed
+                                  thisobs%id_obs_p(3, i_obs) = &
+                                  (i-1) * (nlmax) + 1 + sfields(id%Edz3D(l_lo_band(b)))%off
+
+                                  ! row 4: higher band Ed
+                                  thisobs%id_obs_p(4, i_obs) = &
+                                  (i-1) * (nlmax) + 1 + sfields(id% Edz3D(l_hi_band(b)))%off
+                                 
+                                  ! row 5: lower band Es
+                                  thisobs%id_obs_p(5, i_obs) = &
+                                  (i-1) * (nlmax) + 1 + sfields(id%Esz3D(l_lo_band(b)))%off
+
+                                  ! row 6: higher band Es
+                                  thisobs%id_obs_p(6, i_obs) = &
+                                  (i-1) * (nlmax) + 1 + sfields(id% Esz3D(l_hi_band(b)))%off
+
+  
+                                  thisobs%icoeff_p(1, i_obs) = w_lo_band(b)
+                                  thisobs%icoeff_p(2, i_obs) = w_hi_band(b)
+
+                                  ! index for all_obs_p and surface nod2d vector, respectively. 
+                                  obs_include_index(i_obs) = i
+                                  obs_band_index(i_obs)    = b
+                           endif
+                     enddo
+                end do
+
+
+                ! *** Initialize PE-local vectors of observations ***
+                allocate(obs_p(dim_obs_p))
+                allocate(obs_error_p(dim_obs_p))
+        
+                do i = 1, dim_obs_p
+                        b = obs_band_index(i)
+                        ! de-bias observed Rrs 
+                        obs_p(i)= real(all_obs_p(obs_include_index(i), b), 8) &
                             + real(all_bias_p(obs_include_index(i), b), 8)
-            obs_error_p(i) = real(all_std_p(obs_include_index(i), b), 8)
+                        obs_error_p(i) = real(all_std_p(obs_include_index(i), b), 8)
             
        end do
 
@@ -564,7 +595,7 @@ contains
 		allocate(obs_p(1))
 		allocate(ivariance_obs_p(1))
 		allocate(ocoord_n2d_p(2, 1))
-		allocate(thisobs%id_obs_p(2,1))
+		allocate(thisobs%id_obs_p(6,1))
 		allocate(thisobs%icoeff_p(2,1))
 		thisobs%id_obs_p = 0
 		thisobs%icoeff_p = 0.0
@@ -580,17 +611,22 @@ contains
 ! *******************************************
 
     if (dim_obs_p==0) then
-		do b=1, tlam
+		!do b=1, nbands_rrs
+                   b=1
 		   obs_p=1.0
 		   ivariance_obs_p=1E-12
 		   ocoord_n2d_p(1,1)=1.57
 		   ocoord_n2d_p(2,1)=0.0
 		   thisobs%id_obs_p(1,1)=sfields(id%Eutop3D(l_lo_band(b)))%off + 1
 		   thisobs%id_obs_p(2,1)=sfields(id%Eutop3D(l_hi_band(b)))%off + 1
+                   thisobs%id_obs_p(3,1) = sfields(id%Edz3D(l_lo_band(b)))%off + 1
+                   thisobs%id_obs_p(4,1) = sfields(id%Edz3D(l_hi_band(b)))%off + 1
+                   thisobs%id_obs_p(5,1) = sfields(id%Esz3D(l_lo_band(b)))%off + 1
+                   thisobs%id_obs_p(6,1) = sfields(id%Esz3D(l_hi_band(b)))%off + 1
 		   thisobs%icoeff_p(1,1) = 1.0
-           thisobs%icoeff_p(2,1) = 0.0
+                   thisobs%icoeff_p(2,1) = 0.0
 		   dim_obs_p=1
-		 end do
+		! end do
     endif
 
 ! **************************************
@@ -619,7 +655,8 @@ contains
     deallocate(obs_error_p)
     deallocate(obs_p, ocoord_n2d_p, ivariance_obs_p)
     if (allocated(obs_include_index)) deallocate(obs_include_index)
-
+    if (allocated(obs_band_index))    deallocate(obs_band_index)
+#endif
   end subroutine init_dim_obs_rrs_cci
 
 
@@ -637,7 +674,6 @@ contains
 !! The routine is called by all filter processes.
 !!
   subroutine obs_op_rrs_cci(dim_p, dim_obs, state_p, ostate)
-
     use PDAF, &
          only: PDAFomi_gather_obsstate
 
@@ -648,12 +684,12 @@ contains
     integer, intent(in) :: dim_obs               !< Dimension of full observed state (all observed fields)
     real, intent(in)    :: state_p(dim_p)        !< PE-local model state
     real, intent(inout) :: ostate(dim_obs)       !< Full observed state
-    
+
+#if defined(__RECOM_WAVEBANDS)
 ! *** Local ***
     real, allocatable   :: ostate_p(:)           !< Pe-local observed state
     integer :: i                                 !< Counter
-    real :: R0, RRS_0min						 ! optical values
-
+    real :: R0, RRS_0min, Eutopintpol, EdlEsl,EdhEsh  ! optical values
 
 ! ******************************************************
 ! *** Apply observation operator H on a state vector ***
@@ -667,19 +703,42 @@ contains
           allocate(ostate_p(1))
        end if
        
-       ! Initialize observed pe-local state vector by sum of rows 1 and 2 (DiaChl and Phyrrs)
-       do i = 1, thisobs%dim_obs_p
-		! *** Linear interpolation of R0(lambda) between bracketing model bands ***
-          R0 = thisobs%icoeff_p(1,i) * state_p(thisobs%id_obs_p(1,i)) &
-             + thisobs%icoeff_p(2,i) * state_p(thisobs%id_obs_p(2,i))
+       ! Initialize observed pe-local state vector 
+       ! Eutop upwelling on top
+       ! Es difuse
+       ! Es direct
+        !
+        !     Eutop(lamda)
+        !RRS=--------------------------------- = R0/Q
+        !     Q * ( Ed (lamda) + Es(lamda))
 
-          ! *** Convert to remote-sensing reflectance just above the surface ***
-          RRS_0min  = R0 / Q_factor
-          ostate_p(i) = (0.52 * RRS_0min) / (1.0 - 1.7 * RRS_0min)
-       
-       
-       
-       end do
+        ! with Eutop, Es, Ed all in lin interpol of two wavebands
+        ! wl and wh are the weigth of left and right band
+        ! Eul, Edl, Esl are varibles of the left band
+        ! Euh, Edh, Esh are varibles on the right band
+
+        !      wl * Eul + wh * Euh
+        !R0 = ----------------------------------------
+        !      wl * (Edl + Esl) + wh * (Edh + Esh)
+
+       do i = 1, thisobs%dim_obs_p
+             ! *** Linear interpolation of R0(lambda) between bracketing model bands ***
+
+             Eutopintpol  = thisobs%icoeff_p(1,i) * state_p(thisobs%id_obs_p(1,i)) &
+                + thisobs%icoeff_p(2,i) * state_p(thisobs%id_obs_p(2,i))
+             EdlEsl = state_p(thisobs%id_obs_p(3,i)) +state_p(thisobs%id_obs_p(5,i))
+             EdhEsh = state_p(thisobs%id_obs_p(4,i)) +state_p(thisobs%id_obs_p(6,i))
+
+             R0 = Eutopintpol /(thisobs%icoeff_p(1,i) * EdlEsl + thisobs%icoeff_p(2,i)*EdhEsh)
+             RRS_0min = R0 / Q_factor
+
+             ! *** Convert to remote-sensing reflectance just above the surface ***
+             if (abs(1.0 - 1.7 * RRS_0min) < 1.0e-12) then
+                ostate_p(i) = 0.0
+                else
+                ostate_p(i) = (0.52 * RRS_0min) / (1.0 - 1.7 * RRS_0min)
+                end if
+             end do   
        
        ! *** Global: Gather full observed state vector
        call PDAFomi_gather_obsstate(thisobs, ostate_p, ostate)
@@ -688,7 +747,7 @@ contains
        deallocate(ostate_p)
        
     end if
-
+#endif
   end subroutine obs_op_rrs_cci
 
 
@@ -729,6 +788,7 @@ contains
 
 ! Local variables ***
     integer :: domain_p
+#if defined(__RECOM_WAVEBANDS)
 
     if (thisobs%doassim == 1) then
 
@@ -777,15 +837,15 @@ contains
             locweight, lradius_rrs_cci, sradius_rrs_cci, dim_obs_l)
 
     end if
-
+#endif
   end subroutine init_dim_obs_l_rrs_cci
   
   !Subrutine to get weights for interpolation and check if band is not in spectra
   
+#if defined(__RECOM_WAVEBANDS)  
   subroutine get_band_weights(lam_obs, l_lo, l_hi, w_lo, w_hi)
 
     implicit none
-
 ! *** Arguments ***
     real, intent(in)     :: lam_obs   !< Observation wavelength [nm]
     integer, intent(out) :: l_lo, l_hi !< Bracketing indices into model_lam(:)
@@ -793,7 +853,6 @@ contains
 
 ! *** Local variables ***
     integer :: l
-
     if (lam_obs <= model_lam(1)) then
        l_lo = 1; l_hi = 1; w_lo = 1.0; w_hi = 0.0
        return
@@ -814,6 +873,5 @@ contains
     end do
 
   end subroutine get_band_weights
-
-
+#endif
 end module obs_rrs_cci_pdafomi

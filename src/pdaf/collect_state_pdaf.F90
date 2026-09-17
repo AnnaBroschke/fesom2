@@ -55,7 +55,7 @@ subroutine collect_state_pdaf(dim_p, state_p)
   integer            :: assim_flag
 
   ! Set debug output
-  debugmode = .false.
+  debugmode = .true.
 
 
 ! *************************************************
@@ -218,6 +218,10 @@ do cnt =1, tlam
                         end do
                 end do
          end if
+         if (mype_world==0) then
+   write(*,'(a,G15.6,a,G15.6)') 'COLLECT-CHECK Esz3D max=', maxval(abs(Esz3D)), &
+        ' Euz3D max=', maxval(abs(Euz3D))
+end if
  
 !upwelling
         if (id%Euz3D(cnt) > 0) then

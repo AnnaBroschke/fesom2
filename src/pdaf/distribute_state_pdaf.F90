@@ -113,34 +113,42 @@ subroutine distribute_state_pdaf(dim_p, state_p)
 #ifdef __RECOM_WAVEBANDS
 do cnt =1, tlam
         if (id%Edz3D(cnt) > 0) then
+            s = sfields(id%Edz3D(cnt))%off
                 do i = 1, myDim_nod2D
                         do k = 1, nlmax
-                                Edz3D(k,i,cnt) = state_p(sfields(id%Edz3D(cnt))%off)
+                                s = s + 1
+                                !Edz3D(k,i,cnt) = state_p(s)
                         end do
                 end do
          end if
 !Diffuse
         if (id%Esz3D(cnt) > 0) then
+            s = sfields(id%Esz3D(cnt))%off
                 do i = 1, myDim_nod2D
                         do k = 1, nlmax
-                                Esz3D(k,i,cnt) = state_p( sfields(id%Esz3D(cnt))%off)
+                                s = s + 1
+                                !Esz3D(k,i,cnt) = state_p(s)
                         end do
                 end do
          end if
 
 !upwelling
         if (id%Euz3D(cnt) > 0) then
+            s = sfields(id%Euz3D(cnt))%off
                 do i = 1, myDim_nod2D
                         do k = 1, nlmax
-                                Euz3D(k,i,cnt) = state_p( sfields(id%Euz3D(cnt))%off)
+                                s = s + 1
+                                !Euz3D(k,i,cnt) = state_p(s)
                         end do
                 end do
          end if
 !upwelling top of layer
         if (id%Eutop3D(cnt) > 0) then
+            s = sfields(id%Eutop3D(cnt))%off
                 do i = 1, myDim_nod2D
                         do k = 1, nlmax
-                                Eutop3D(k,i,cnt) = state_p( sfields(id%Eutop3D(cnt))%off)
+                                s = s + 1
+                                !Eutop3D(k,i,cnt) = state_p(s)
                         end do
                 end do
          end if

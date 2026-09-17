@@ -65,6 +65,9 @@ subroutine read_config_pdaf()
        only: assim_o_chl_cci, rms_obs_chl_cci, path_obs_chl_cci, file_chl_cci_prefix, file_chl_cci_suffix, &
        chl_cci_exclude_ice, chl_cci_exclude_diff, bias_obs_chl_cci, chl_cci_fixed_rmse, chl_logarithmic, &
        path_bias, file_bias_prefix
+  use obs_rrs_cci_pdafomi, &
+       only: assim_o_rrs_cci, path_obs_rrs_cci, file_rrs_cci_prefix, file_rrs_cci_suffix,&
+       rrs_cci_exclude_ice, rrs_cci_fixed_rmse, Q_factor
   use obs_DIC_glodap_pdafomi, &
        only: assim_o_DIC_glodap, path_obs_DIC_glodap, &
        rms_obs_DIC_glodap, DIC_glodap_exclude_diff
@@ -182,6 +185,12 @@ subroutine read_config_pdaf()
        bias_obs_chl_cci, chl_cci_fixed_rmse, chl_logarithmic, &
        path_bias, file_bias_prefix
 
+  !observations: RRS CCI
+  namelist /obs_RRS_CCI/ &
+          assim_o_rrs_cci, path_obs_rrs_cci, file_rrs_cci_prefix, &
+          file_rrs_cci_suffix, rrs_cci_exclude_ice, &
+          rrs_cci_fixed_rmse, Q_factor
+
   ! Observations: DIC GLODAP:
   namelist /obs_DIC_GLODAP/ &
        assim_o_DIC_glodap, path_obs_DIC_glodap, &
@@ -298,6 +307,8 @@ subroutine read_config_pdaf()
   read (20,NML =obs_O2_merged)
   rewind(20)
   read (20,NML =obs_N_merged)
+  rewind(20)
+  read (20, NML=obs_RRS_CCI)
   rewind(20)
   close(20)
 

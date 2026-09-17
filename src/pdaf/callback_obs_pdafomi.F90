@@ -49,6 +49,8 @@ subroutine init_dim_obs_pdafomi(step, dim_obs)
        
   use obs_chl_cci_pdafomi, &
        only: assim_o_chl_cci, init_dim_obs_chl_cci
+  use obs_rrs_cci_pdafomi, &
+       only: assim_o_rrs_cci, init_dim_obs_rrs_cci
   use obs_DIC_glodap_pdafomi, &
        only: assim_o_DIC_glodap, init_dim_obs_DIC_glodap
   use obs_Alk_glodap_pdafomi, &
@@ -66,7 +68,7 @@ subroutine init_dim_obs_pdafomi(step, dim_obs)
   use obs_O2_merged_pdafomi, &
        only: assim_o_O2_merged, init_dim_obs_O2_merged
   use obs_n_merged_pdafomi, &
-       only: assim_o_n_merged, init_dim_obs_n_merged
+      only: assim_o_n_merged, init_dim_obs_n_merged
 
   implicit none
 
@@ -110,6 +112,10 @@ subroutine init_dim_obs_pdafomi(step, dim_obs)
   
   if (assim_o_chl_cci) then
      call init_dim_obs_chl_cci(step, dim_obs_type)
+     dim_obs = dim_obs + dim_obs_type
+  end if
+  if (assim_o_rrs_cci) then
+     call init_dim_obs_rrs_cci(step, dim_obs_type)
      dim_obs = dim_obs + dim_obs_type
   end if
   if (assim_o_DIC_glodap) then
@@ -182,6 +188,7 @@ subroutine obs_op_pdafomi(step, dim_p, dim_obs, state_p, ostate)
   use obs_TSprof_EN4_pdafomi, only: obs_op_prof
   
   use obs_chl_cci_pdafomi, only: obs_op_chl_cci
+  use obs_rrs_cci_pdafomi, only: obs_op_rrs_cci
   use obs_DIC_glodap_pdafomi, only: obs_op_DIC_glodap
   use obs_Alk_glodap_pdafomi, only: obs_op_Alk_glodap
   use obs_pco2_SOCAT_pdafomi, only: obs_op_pCO2_SOCAT
@@ -215,6 +222,7 @@ subroutine obs_op_pdafomi(step, dim_p, dim_obs, state_p, ostate)
   call obs_op_prof   (dim_p, dim_obs, state_p, ostate)
   
   call obs_op_chl_cci   (dim_p, dim_obs, state_p, ostate)
+  call obs_op_rrs_cci   (dim_p, dim_obs, state_p, ostate)
   call obs_op_DIC_glodap(dim_p, dim_obs, state_p, ostate)
   call obs_op_Alk_glodap(dim_p, dim_obs, state_p, ostate)
   call obs_op_pCO2_SOCAT(dim_p, dim_obs, state_p, ostate)
@@ -244,6 +252,7 @@ subroutine init_dim_obs_l_pdafomi(domain_p, step, dim_obs, dim_obs_l)
   use obs_TSprof_EN4_pdafomi, only: init_dim_obs_l_prof
   
   use obs_chl_cci_pdafomi, only: init_dim_obs_l_chl_cci
+  use obs_rrs_cci_pdafomi, only: init_dim_obs_l_rrs_cci
   use obs_DIC_glodap_pdafomi, only: init_dim_obs_l_DIC_glodap
   use obs_Alk_glodap_pdafomi, only: init_dim_obs_l_Alk_glodap
   use obs_pco2_SOCAT_pdafomi, only: init_dim_obs_l_pCO2_SOCAT
@@ -274,6 +283,7 @@ subroutine init_dim_obs_l_pdafomi(domain_p, step, dim_obs, dim_obs_l)
    call init_dim_obs_l_prof   (domain_p, step, dim_obs, dim_obs_l)
    
    call init_dim_obs_l_chl_cci   (domain_p, step, dim_obs, dim_obs_l)
+   call init_dim_obs_l_rrs_cci   (domain_p, step, dim_obs, dim_obs_l)
    call init_dim_obs_l_DIC_glodap(domain_p, step, dim_obs, dim_obs_l)
    call init_dim_obs_l_Alk_glodap(domain_p, step, dim_obs, dim_obs_l)
    call init_dim_obs_l_pCO2_SOCAT(domain_p, step, dim_obs, dim_obs_l)
@@ -315,6 +325,8 @@ subroutine check_coupled_da_pdafomi(assimilatePHY, assimilateBGC)
   ! biogeochem observations    
   use obs_chl_cci_pdafomi, &
        only: assim_o_chl_cci
+  use obs_rrs_cci_pdafomi, &
+       only: assim_o_rrs_cci
   use obs_DIC_glodap_pdafomi, &
        only: assim_o_DIC_glodap
   use obs_Alk_glodap_pdafomi, &
@@ -353,7 +365,7 @@ subroutine check_coupled_da_pdafomi(assimilatePHY, assimilateBGC)
   if (assim_o_chl_cci .or. assim_o_DIC_glodap .or. assim_o_Alk_glodap &
        .or. assim_o_pCO2_SOCAT .or. assim_o_o2_comf .or. assim_o_n_comf &
        .or. assim_o_o2_argo .or. assim_o_N_argo .or. assim_o_o2_merged &
-       .or. assim_o_N_merged) then
+       .or. assim_o_N_merged .or. assim_o_rrs_cci) then
      assimilateBGC = .true.
   else
      assimilateBGC = .false.

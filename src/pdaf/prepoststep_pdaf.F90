@@ -89,6 +89,9 @@ subroutine prepoststep_pdaf(step, dim_p, dim_ens, dim_ens_p, dim_obs_p, &
   use obs_n_merged_pdafomi, &
         only: assim_o_n_merged, n_merged_excl_absolute, n_merged_excl_relative, &
               mean_n_p
+  use obs_rrs_cci_pdafomi, &
+        only: assim_o_rrs_cci, rrs_cci_exclude_ice,  mean_rrs_cci_p
+
   use netcdf
   use corrections_pdaf, &
      only: store_stddev, correct_state
@@ -238,7 +241,8 @@ subroutine prepoststep_pdaf(step, dim_p, dim_ens, dim_ens_p, dim_obs_p, &
         if (    (sst_exclude_ice     .and. assim_o_sst     )&
           .or. (sss_exclude_ice     .and. assim_o_sss     )&
           .or. (sss_cci_exclude_ice .and. assim_o_sss_cci )&
-          .or. (chl_cci_exclude_ice .and. assim_o_chl_cci )) then 
+          .or. (chl_cci_exclude_ice .and. assim_o_chl_cci )&
+          .or. (rrs_cci_exclude_ice .and. assim_o_rrs_cci)) then 
         if (mype_filter==0) write (*,'(a, 8x,a)') &
              'FESOM-PDAF', '--- save ensemble mean forecast SEA-ICE for observation exclusion'
         if (allocated(mean_ice_p)) deallocate(mean_ice_p)

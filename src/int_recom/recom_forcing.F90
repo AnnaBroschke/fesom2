@@ -91,7 +91,7 @@ subroutine REcoM_Forcing(zNodes, n, Nn, state, SurfSW, Loc_slp, Temp, Sali, Sali
     Real(kind=8),dimension(mesh%nl-1)             :: PARl, PARlocal
     Real(kind=8),dimension(tlam)                  :: PARwup_diag
     Real(kind=8)                                  :: PARwup_total
-    Real(kind=8),dimension(tlam)                  :: Edwsf
+    Real(kind=8),dimension(tlam)                  :: Edwsf     
     Real(kind=8),dimension(tlam)                  :: Eswsf
 !sl wall-clock profiling of the spectral light path, see REcoM_spectral (item 2)
     Real(kind=8)                                  :: rt_t0_tot, rt_t0_iop, rt_t0_rt
@@ -205,6 +205,9 @@ subroutine REcoM_Forcing(zNodes, n, Nn, state, SurfSW, Loc_slp, Temp, Sali, Sali
     Real(kind=8),dimension(mesh%nl-1)             :: Eutop_wb
     Real(kind=8),dimension(mesh%nl-1)             :: amp1_wb
     Real(kind=8),dimension(mesh%nl-1)             :: amp2_wb
+
+    !for safty clipping
+    REAL(kind=8)   :: clip_nr, safety_factor, eps_floor, radtrans_cap,nan_count
 
 !if (enable_coccos) then
 !! remember to introduce and declare new _cocco and _phaeo related
@@ -710,7 +713,42 @@ if (enable_coccos) then
 !          write(*,*) 'debug: Esz(1,1)', Esz(1,1)
 !          write(*,*) 'debug: Euz(1,1)', Euz(1,1)
 !       endif
-         
+
+
+!*********clip of extreme values, test to let erros in pdaf go away because of big variances
+        clip_nr = 0
+        safety_factor = 10
+        eps_floor = 1.0d-8
+        DO ilam = 1, tlam
+                radtrans_cap = safety_factor * (Edwsf(ilam) + Eswsf(ilam)) + eps_floor
+                DO k = 1, Nr
+                        IF (.NOT. (Esz(ilam,k) <= radtrans_cap)) then
+                                Esz(ilam,k)   = radtrans_cap
+                                clip_nr = clip_nr +1
+                                if (Esz(ilam,k) /= Esz(ilam,k)) nan_count = nan_count + 1
+                        ENDIF
+                        IF (.NOT. (Euz(ilam,k) <= radtrans_cap)) then
+                                Euz(ilam,k)   = radtrans_cap
+                                clip_nr = clip_nr +1
+                                if (Euz(ilam,k) /= Euz(ilam,k)) nan_count = nan_count + 1
+                        ENDIF
+                        IF (.NOT. (Estop(ilam,k) <= radtrans_cap)) then
+                                Estop(ilam,k) = radtrans_cap
+                                clip_nr = clip_nr +1
+                                if (Estop(ilam,k) /= Estop(ilam,k)) nan_count = nan_count + 1
+                        ENDIF
+                        IF (.NOT. (Eutop(ilam,k) <= radtrans_cap)) then
+                                Eutop(ilam,k) = radtrans_cap
+                                clip_nr = clip_nr +1
+                                if (Eutop(ilam,k) /= Eutop(ilam,k)) nan_count = nan_count + 1
+                        ENDIF
+                ENDDO
+        ENDDO
+         if (clip_nr > 0) then
+                write(*,'(a,i6,a,i8,a,i8,a,i8,a,G15.6)') &
+                        'RECOM-CLIP mype=', mype, ' node=', n, ' n_clipped=', int(clip_nr), &
+                        ' last_cap=', radtrans_cap, 'nan-cap', nan_count
+        end if
 !     Uses chl from prev timestep (as wavebands does) keep like this in case
 !     need to consider upwelling irradiance as affecting the grid box above
 !     Pass to sms: PARw_k only, but will be for this timestep for RADTRANST

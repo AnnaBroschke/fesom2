@@ -107,7 +107,12 @@ subroutine init_pdaf(nsteps, mesh)
 ! ***************************
 ! ***   Initialize PDAF   ***
 ! ***************************
-!CALL PDAF_set_debug_flag(1)
+!if ( mype_model==0 .and. task_id==1) CALL PDAF_set_debug_flag(1)
+!CALL PDAF_set_debug_flag(0)
+!CALL PDAFomi_set_debug_flag(0)
+!if ( mype_model==0 .and. domain_p_all==6) CALL PDAF_set_debug_flag(1)
+!if ( mype_model==0 .and. domain_p_all==6) CALL PDAFomi_set_debug_flag(1)
+
 
   call timeit(3, 'old')
   call timeit(4, 'new')
