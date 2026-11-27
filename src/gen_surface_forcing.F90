@@ -133,8 +133,8 @@ MODULE g_sbf
    logical            :: OASIM_time_interp = .true.
    logical            :: OASIM_wavelength_interp = .true.
    real(kind=8)       :: OASIM_missing_value = -1.d30
-   character(len=256) :: OASIM_path = '/albedo/work/projects/p_specbic/data/forcing/'
-   character(len=128) :: OASIM_file_pattern = 'filled_nan_land.nc'
+   character(len=256) :: OASIM_path = '/albedo/work/projects/p_specbic/sloza/forcing_oasim_v2/'
+   character(len=128) :: OASIM_file_pattern = 'oasim_clim1998-2012.nc'
    character(len=32)  :: OASIM_Ed_varname = 'Ed'
    character(len=32)  :: OASIM_Es_varname = 'Es'
 #endif /* __RECOM_WAVEBANDS */

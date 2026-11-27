@@ -81,8 +81,6 @@ subroutine collect_state_pdaf(dim_p, state_p)
         ! Eutop3D (nl -1 , nodesize, tlam)      !upwelling top of layer
         !**************************************
 
-
-
   ! SSH
   if (id%SSH > 0) then
         do i = 1, myDim_nod2D
@@ -219,8 +217,8 @@ do cnt =1, tlam
                 end do
          end if
          if (mype_world==0) then
-   write(*,'(a,G15.6,a,G15.6)') 'COLLECT-CHECK Esz3D max=', maxval(abs(Esz3D)), &
-        ' Euz3D max=', maxval(abs(Euz3D))
+   !write(*,'(a,G15.6,a,G15.6)') 'COLLECT-CHECK Esz3D max=', maxval(abs(Esz3D)), &
+   !     ' Euz3D max=', maxval(abs(Euz3D))
 end if
  
 !upwelling
@@ -413,5 +411,4 @@ end if
      close(fileID_debug)
 
   end if writedebug
-  
 end subroutine collect_state_pdaf

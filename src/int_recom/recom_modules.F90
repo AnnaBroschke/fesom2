@@ -2737,6 +2737,7 @@ contains
                 darwin_wavebands(i) = real(pwaves(tlam))
              endif
           endif
+        endif
        enddo
 
       !sl WRITE(*,*) ' mype = ', mype,  ' 3 darwin_wavebands = ', darwin_wavebands
@@ -3113,12 +3114,6 @@ else  !/* RECOM_CALC_ACDOM */
              enddo
           endif
        endif ! (mype==0)
-       call MPI_BCast(apart,    tlam, MPI_DOUBLE_PRECISION, 0, partit%MPI_COMM_FESOM, ierror)
-       call MPI_BCast(bpart,    tlam, MPI_DOUBLE_PRECISION, 0, partit%MPI_COMM_FESOM, ierror)
-       call MPI_BCast(bbpart,   tlam, MPI_DOUBLE_PRECISION, 0, partit%MPI_COMM_FESOM, ierror)
-       call MPI_BCast(apart_P,  tlam, MPI_DOUBLE_PRECISION, 0, partit%MPI_COMM_FESOM, ierror)
-       call MPI_BCast(bpart_P,  tlam, MPI_DOUBLE_PRECISION, 0, partit%MPI_COMM_FESOM, ierror)
-       call MPI_BCast(bbpart_P, tlam, MPI_DOUBLE_PRECISION, 0, partit%MPI_COMM_FESOM, ierror)
     else
        nlaAPAR = 0
        do ilam = 1,tlam

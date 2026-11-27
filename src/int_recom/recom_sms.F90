@@ -6381,10 +6381,6 @@ if (RECOM_CDOM) then
                                                                           ) * dt_b + sms(k,icdom)
 endif !/* RECOM_CDOM */
 #endif /* __RECOM_WAVEBANDS */
-                                                                          ) * dt_b + sms(k,idoc)
-endif !/* RECOM_CDOM */
-#endif /* RECOM_WAVEBANDS  */
->>>>>>> 36b7f9a2 (CMake error fixed so without spectral option is possible)
 
         !===============================================================================
         ! 36. DISSOLVED OXYGEN (O2)

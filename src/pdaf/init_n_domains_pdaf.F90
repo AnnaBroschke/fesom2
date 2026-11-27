@@ -32,8 +32,8 @@ subroutine init_n_domains_pdaf(step, n_domains_p)
 ! *** Initialize number of domains ***
 ! ************************************
 
-  n_domains_p = n_sweeps * myDim_nod2D
-
+n_domains_p = n_sweeps * myDim_nod2D
+!n_domains_p = 0
 
 
 end subroutine init_n_domains_pdaf

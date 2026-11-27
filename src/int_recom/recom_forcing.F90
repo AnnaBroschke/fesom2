@@ -146,6 +146,8 @@ subroutine REcoM_Forcing(zNodes, n, Nn, state, SurfSW, Loc_slp, Temp, Sali, Sali
     Real(kind=8),dimension(tlam)                  :: acdom_ksur
     Real(kind=8),dimension(tlam)                  :: apart_ksur
     Real(kind=8),dimension(tlam)                  :: actot_sur
+!oasim to futher work on (module?)
+    Real(kind=8),dimension(tlam)        :: oasim_ed, oasim_es
 !SLO    if (RECOM_CALC_REFLEC) then
     Real(kind=8),dimension(mesh%nl-1)             :: a_kwb
     Real(kind=8),dimension(mesh%nl-1)             :: acdom_kwb

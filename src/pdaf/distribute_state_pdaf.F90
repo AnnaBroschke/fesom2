@@ -61,7 +61,6 @@ subroutine distribute_state_pdaf(dim_p, state_p)
   
   ! Set debug output
   debugmode = .false.
-
 ! **********************
 ! *** Initialization ***
 ! **********************
@@ -87,7 +86,7 @@ subroutine distribute_state_pdaf(dim_p, state_p)
         state_p = state_p * topography_p
         first_call = .false.
      end if
-! *******************************************
+
 ! *** Initialize model fields from state  ***
 ! *** Each model PE knows its sub-state   ***
 !********************************************

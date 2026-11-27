@@ -136,6 +136,9 @@ subroutine init_ens_pdaf(filtertype, dim_p, dim_ens, state_p, Uinv, &
   elseif (no_pertubation_ens) then 
 
      if (mype_filter == 0)  write(*,'(a,2x,a)') 'FESOM-PDAF','This has no pertubation, skipping init_ens_pdaf'
+
+     !initialize statevector from initial model fields
+     call collect_state_pdaf(dim_p, state_p)
      
      do col = 1, dim_ens
       ens_p(:,col) = state_p(:)
